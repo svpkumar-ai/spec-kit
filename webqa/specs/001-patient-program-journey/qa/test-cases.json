@@ -1,0 +1,1996 @@
+{
+  "meta": {
+    "feature": "Service Team Portal \u2014 Patient Program Journey with Educational Content",
+    "feature_dir": "specs/001-patient-program-journey",
+    "generated_at": "2026-05-27T00:00:00Z",
+    "source_specs": [
+      "product_specifications_service_team_portal_patient_journey_educational_content.md",
+      "UX_specifications_service_team_portal_patient_journey_educational_content.md",
+      "specs/001-patient-program-journey/spec.md"
+    ],
+    "status": "uploaded",
+    "testrail_suite_name": "Service Team Portal \u2014 Patient Program Journey \u2014 Auto-Generated Test Suite",
+    "testrail_suite_id": 5136,
+    "uploaded_at": "2026-05-27T01:28:21.347036+00:00"
+  },
+  "children": [
+    {
+      "id": "C1",
+      "title": "Program Tab Shell & Milestone Menu",
+      "base_priority_id": 3,
+      "spec_refs": [
+        "FR-01",
+        "FR-02",
+        "FR-03",
+        "FR-07",
+        "NFR-01",
+        "NFR-02"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C1-001",
+          "title": "CSR opens Program tab and first In Progress milestone is selected by default",
+          "objective": "Verify that the Program tab renders the three-column layout and auto-selects the first In Progress milestone for an Active patient",
+          "preconditions": "Patient is Active; at least one milestone is In Progress; at least one is Locked; CSR logged in with patient access",
+          "steps": [
+            {
+              "action": "Navigate to a patient profile for an Active patient",
+              "expected": "Patient profile loads; tab row visible"
+            },
+            {
+              "action": "Click the Program tab",
+              "expected": "Three-column layout renders: left rail (milestone menu), centre column (detail), right column (Activity panel placeholder)"
+            },
+            {
+              "action": "Observe the milestone menu in the left rail",
+              "expected": "Each milestone renders as a row: status chip + title + availability date; trophy and flag chips present"
+            },
+            {
+              "action": "Observe which milestone is highlighted as selected",
+              "expected": "First In Progress milestone is selected; has 2 px Border/Session panel/active ring and thickened chip ring"
+            },
+            {
+              "action": "Observe a Locked milestone row",
+              "expected": "Fill/disabled chip colour; Text/disabled label; no availability date; cursor is not-allowed"
+            },
+            {
+              "action": "Click the already-selected In Progress milestone row",
+              "expected": "No change \u2014 clicking the selected row is a no-op"
+            },
+            {
+              "action": "Observe the centre column",
+              "expected": "Milestone detail renders: header 'Milestone in progress | Educational Content', title, subtitle, X/N progress bar counting Required items"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-01",
+            "FR-02",
+            "C1 AC \u2014 first In Progress default selection"
+          ]
+        },
+        {
+          "id": "TC-C1-002",
+          "title": "Default milestone selection cascades through all fallback levels",
+          "objective": "Verify the four-level selection fallback rule: In Progress \u2192 Available \u2192 Completed \u2192 Program Intro",
+          "preconditions": "Three test patients: (a) Active with only Available milestones; (b) Active with only Completed milestones; (c) Active with all Locked except Program Intro",
+          "steps": [
+            {
+              "action": "Open patient (a) \u2014 Active, only Available milestones \u2014 and click Program tab",
+              "expected": "First Available milestone is selected; centre column shows 'Milestone available' header"
+            },
+            {
+              "action": "Open patient (b) \u2014 Active, only Completed milestones \u2014 and click Program tab",
+              "expected": "First Completed milestone is selected; centre column shows 'Milestone complete' header with N/N progress"
+            },
+            {
+              "action": "Open patient (c) \u2014 all Locked except Program Intro \u2014 and click Program tab",
+              "expected": "Program Intro (flag chip) is selected; centre column renders Program Intro detail"
+            },
+            {
+              "action": "For each patient, observe the breadcrumb line in the centre column",
+              "expected": "Breadcrumb matches the milestone's status: 'Milestone available', 'Milestone complete', or 'Milestone in progress'"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-01",
+            "C1 AC \u2014 all fallback selection branches"
+          ]
+        },
+        {
+          "id": "TC-C1-003",
+          "title": "Locked milestone click is blocked with accessible aria-live announcement",
+          "objective": "Verify that clicking a Locked milestone row produces no selection change and announces 'Locked milestone, cannot be selected' via aria-live",
+          "preconditions": "Active patient with at least one Locked milestone and one selected non-Locked milestone",
+          "steps": [
+            {
+              "action": "Open Program tab; note which milestone is currently selected",
+              "expected": "A non-Locked milestone is selected with 2 px active border"
+            },
+            {
+              "action": "Hover over a Locked milestone row",
+              "expected": "Cursor is not-allowed; no hover surface appears"
+            },
+            {
+              "action": "Click the Locked milestone row",
+              "expected": "Previously selected milestone remains selected; Locked row shows no active state"
+            },
+            {
+              "action": "Check the aria-live region output",
+              "expected": "Announcement 'Locked milestone, cannot be selected' emitted with aria-live='polite'"
+            },
+            {
+              "action": "Tab keyboard focus to the Locked row and press Enter",
+              "expected": "Same no-op behaviour; aria-live announcement fires again"
+            },
+            {
+              "action": "Verify the Locked row DOM attributes",
+              "expected": "aria-disabled='true' set on the row; row remains focusable for screen reader traversal"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 2,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-03",
+            "NFR-01",
+            "C1 AC \u2014 Locked milestone click",
+            "UX Spec \u00a73.1"
+          ]
+        },
+        {
+          "id": "TC-C1-004",
+          "title": "Program tab shows correct lifecycle-specific empty state for each pre-Active status",
+          "objective": "Verify lifecycle-specific empty states for Pending, Rejected, Referred, and Activation Failed patients",
+          "preconditions": "Test patients in each of: Pending, Rejected, Referred, Activation Failed (with recorded failure reason)",
+          "steps": [
+            {
+              "action": "Open Program tab for a Pending patient",
+              "expected": "Left rail: 'Program has not started. Patient is Pending.'; centre column empty; no milestone rows"
+            },
+            {
+              "action": "Open Program tab for a Rejected patient",
+              "expected": "Left rail: 'Program has not started. Patient is Rejected.'"
+            },
+            {
+              "action": "Open Program tab for a Referred patient",
+              "expected": "Left rail: 'Program has not started. Patient is Referred.'"
+            },
+            {
+              "action": "Open Program tab for an Activation Failed patient",
+              "expected": "Left rail shows the recorded activation failure reason; centre column empty"
+            },
+            {
+              "action": "Verify the Activation Failed reason text is the actual recorded reason",
+              "expected": "Exact reason text from the patient record is displayed (not placeholder text)"
+            },
+            {
+              "action": "Confirm the Add action kebab is absent for Pending, Rejected, Activation Failed",
+              "expected": "Kebab button (\u22ee) not present in patient header for these lifecycle states"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-07",
+            "C1 AC \u2014 Pending/Rejected/Referred/Activation Failed empty states"
+          ]
+        },
+        {
+          "id": "TC-C1-005",
+          "title": "Content API error shows tab-level error with Retry while preserving loaded menu",
+          "objective": "Verify that an engagement/content API failure shows a tab-level error with Retry without destroying already-loaded milestone menu data",
+          "preconditions": "Active patient; network interceptor to simulate API error on content load (milestone-list loads; item-list fails)",
+          "steps": [
+            {
+              "action": "Intercept/block the engagement/content API to return 500",
+              "expected": "Preparation complete"
+            },
+            {
+              "action": "Open the Program tab for the Active patient",
+              "expected": "Milestone menu in the left rail renders; centre column shows a tab-level error component"
+            },
+            {
+              "action": "Observe the error component",
+              "expected": "Error message visible; two actions: 'Retry' and 'View patient details'; no raw error code exposed"
+            },
+            {
+              "action": "Click Retry",
+              "expected": "New request fires; loading skeleton appears in centre column"
+            },
+            {
+              "action": "Restore API to return success; click Retry",
+              "expected": "Centre column renders milestone detail for the currently selected milestone"
+            },
+            {
+              "action": "While error is present, click a different milestone in the left rail",
+              "expected": "Left rail selection updates; centre column still shows the error scoped to the new milestone"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 2,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-07",
+            "NFR-02",
+            "C1 AC \u2014 API error during tab load"
+          ]
+        },
+        {
+          "id": "TC-C1-006",
+          "title": "End-to-end CSR in-call flow from patient profile to reading content in Program tab",
+          "objective": "Validate Journey 1 (CSR in-call) end-to-end: from patient list to identifying the current milestone and content item within the 15 s target",
+          "preconditions": "Active patient with In Progress milestone containing Required items; CSR logged in; C1 and C2 deployed",
+          "steps": [
+            {
+              "action": "From patient list, search for and open the patient profile",
+              "expected": "Profile opens on Overview tab by default"
+            },
+            {
+              "action": "Click the Program tab",
+              "expected": "Three-column layout renders; first In Progress milestone auto-selected"
+            },
+            {
+              "action": "Read the milestone header and progress bar in the centre column",
+              "expected": "Header: 'Milestone in progress | Educational Content' with title; X/N bar shows Required completion count"
+            },
+            {
+              "action": "Scan the Getting started section content item list",
+              "expected": "Required items list with completion indicators; in-progress item has Polar Green/01 background"
+            },
+            {
+              "action": "Activate (click) the in-progress item row",
+              "expected": "Content preview modal opens; content renders read-only"
+            },
+            {
+              "action": "Close the modal with Esc",
+              "expected": "Modal closes; focus returns to the item row"
+            },
+            {
+              "action": "Navigate to a Completed milestone in the left rail",
+              "expected": "Detail updates; N/N progress; all items show completion indicators"
+            },
+            {
+              "action": "Measure total elapsed time for steps 1\u20137",
+              "expected": "Ideally < 15 s (SC-001 baseline); log elapsed time for UAT baseline measurement"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-01",
+            "FR-02",
+            "FR-06",
+            "SC-001",
+            "Journey J1"
+          ]
+        },
+        {
+          "id": "TC-C1-007",
+          "title": "Milestone selection event is intercepted by Notes unsaved-draft guard",
+          "objective": "Verify that the milestone menu's selection event is correctly intercepted by the Notes guard when a draft note exists (C1\u2194C4 cross-child integration)",
+          "preconditions": "Active patient with multiple milestones; Notes panel for current milestone has unsaved draft text; C1 and C4 deployed",
+          "steps": [
+            {
+              "action": "Open Program tab; select a milestone; expand the Notes panel",
+              "expected": "Notes panel is open; textarea is visible"
+            },
+            {
+              "action": "Type draft note text in the Notes textarea (do not save)",
+              "expected": "Input has non-whitespace text; Save enabled; Discard visible"
+            },
+            {
+              "action": "Click a different milestone row in the left rail",
+              "expected": "alertdialog appears: 'Unsaved note \u2014 Please save it or discard before leaving'; milestone selection does NOT change"
+            },
+            {
+              "action": "Dismiss dialog by clicking Discard",
+              "expected": "Draft clears; panel collapses or stays open; selected milestone switches to the newly clicked one"
+            },
+            {
+              "action": "Type another draft; click different milestone; click Save in the dialog",
+              "expected": "Note saved (toast 'Note saved'); milestone selection then switches to the new one"
+            },
+            {
+              "action": "Attempt to navigate to another patient with unsaved draft",
+              "expected": "Same alertdialog blocks navigation until draft is resolved"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C1",
+          "spec_refs": [
+            "FR-09",
+            "C1 \u00a71.6 dependency on C4",
+            "C4 AC \u2014 unsaved note guard"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Milestone Detail \u2014 Educational Content View",
+      "base_priority_id": 3,
+      "spec_refs": [
+        "FR-02",
+        "FR-03",
+        "FR-04",
+        "FR-05",
+        "FR-08",
+        "FR-14",
+        "FR-15"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C2-001",
+          "title": "Required and Supporting sections render with correct visibility rules and item ordering",
+          "objective": "Verify Getting started and Supporting activities sections render in correct order, and Supporting activities hides entirely when empty",
+          "preconditions": "Two test milestones: (a) with both Required and Supporting items; (b) with Required items only",
+          "steps": [
+            {
+              "action": "Select milestone (a) with both Required and Supporting items",
+              "expected": "Getting started section (Required badge) appears first in the centre column"
+            },
+            {
+              "action": "Observe the section below Getting started",
+              "expected": "Supporting activities section (Optional badge) appears below with its items listed"
+            },
+            {
+              "action": "Verify item ordering within sections",
+              "expected": "Required items under Getting started; Supporting items under Supporting activities; no cross-section mixing"
+            },
+            {
+              "action": "Select milestone (b) with Required items only",
+              "expected": "Getting started renders normally with all Required items"
+            },
+            {
+              "action": "Observe whether Supporting activities section is present",
+              "expected": "Supporting activities section is absent from the DOM entirely (not CSS-hidden \u2014 fully omitted)"
+            },
+            {
+              "action": "Verify the progress bar for each milestone",
+              "expected": "X/N counts only Required (Getting started) items; Supporting items do not increment N"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-02",
+            "C2 AC \u2014 Required/Supporting sections",
+            "UX Spec \u00a73.2"
+          ]
+        },
+        {
+          "id": "TC-C2-002",
+          "title": "Three completion indicator semantics display correctly per completion type",
+          "objective": "Verify the three distinct right-side completion indicators: not started (none), completed in app (mobile icon + date + check), completed in educator session (date + check only)",
+          "preconditions": "A milestone with at least one not-started item, one app-completed item (with date), and one session-completed (Hybrid) item",
+          "steps": [
+            {
+              "action": "Select the test milestone",
+              "expected": "Centre column renders with all three item types visible"
+            },
+            {
+              "action": "Locate a not-started item row",
+              "expected": "Right side of the row is empty \u2014 no indicator; default background"
+            },
+            {
+              "action": "Locate an item completed by patient in the mobile app",
+              "expected": "Right side: mobile phone icon + {DD Mon} date + green check mark (Polar Green); all three elements present"
+            },
+            {
+              "action": "Locate an item completed in an educator session",
+              "expected": "Right side: {DD Mon} date + green check mark; mobile phone icon is absent"
+            },
+            {
+              "action": "Locate the currently in-progress item (latest opened Required, not yet completed)",
+              "expected": "Row background is Polar Green/01; no completion check on right side"
+            },
+            {
+              "action": "Hover over the completion date on an app-completed item",
+              "expected": "Tooltip shows full ISO timestamp of completion"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 2,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-04",
+            "C2 AC \u2014 completion semantics",
+            "UX Spec \u00a73.2 Content Item Row"
+          ]
+        },
+        {
+          "id": "TC-C2-003",
+          "title": "Engagement-delayed badge replaces completion indicator when data is stale",
+          "objective": "Verify 'Engagement data may be delayed' badge renders when data is stale, and zero values are never shown",
+          "preconditions": "A milestone where API returns engagementDelayed: true for at least one item",
+          "steps": [
+            {
+              "action": "Select a milestone with stale engagement data (engagementDelayed: true in API response)",
+              "expected": "Item rows render in the centre column"
+            },
+            {
+              "action": "Observe the right-side indicator on delayed items",
+              "expected": "Neutral Lumen Badge displays 'Engagement data may be delayed'; no completion date or check mark"
+            },
+            {
+              "action": "Verify zero values are absent",
+              "expected": "No '0 of 0', '0%', or '0 completions' text rendered for delayed items"
+            },
+            {
+              "action": "Hover over the engagement-delayed badge",
+              "expected": "Tooltip shows the full timestamp of the last successful data sync"
+            },
+            {
+              "action": "Observe the progress bar X/N in the header",
+              "expected": "Delayed items are excluded from the count; progress bar does not show zeros for them"
+            },
+            {
+              "action": "Restore mock; refresh; observe the same milestone",
+              "expected": "Badge disappears; normal completion indicators render for items with fresh data"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 2,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-05",
+            "C2 AC \u2014 engagement-delayed badge",
+            "UX Spec \u00a73.2 Engagement Delayed"
+          ]
+        },
+        {
+          "id": "TC-C2-004",
+          "title": "Hybrid completionPath annotation renders correctly for session and materials completions",
+          "objective": "Verify completed Hybrid topics surface their completionPath ('materials' or 'session') as a visible annotation",
+          "preconditions": "A Hybrid patient with one topic completed via session and one via materials",
+          "steps": [
+            {
+              "action": "Open Program tab for a Hybrid patient; select a completed topic milestone",
+              "expected": "Milestone detail renders with completion indicators"
+            },
+            {
+              "action": "Locate a topic completed via completionPath: 'session'",
+              "expected": "Visible annotation 'Completed in session' (or equivalent) appears on the item or topic header"
+            },
+            {
+              "action": "Locate a topic completed via completionPath: 'materials'",
+              "expected": "Visible annotation 'Completed via materials' (or equivalent) appears"
+            },
+            {
+              "action": "Verify non-Hybrid completed items do not show a completionPath annotation",
+              "expected": "Items without completionPath field show no annotation \u2014 only the standard completion indicator"
+            },
+            {
+              "action": "Verify annotation does not obscure the date or check-mark indicator",
+              "expected": "Both completionPath annotation and standard completion indicator coexist without overlap"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-15",
+            "C2 AC \u2014 Hybrid completionPath",
+            "UX Spec \u00a73.2 completionPath (visual treatment open \u00a710)"
+          ]
+        },
+        {
+          "id": "TC-C2-005",
+          "title": "Completed patient journey is frozen at exit timestamp with informational banner",
+          "objective": "Verify as-of-exit frozen state for Completed patient: banner present, all statuses frozen at exit timestamp, no live data",
+          "preconditions": "A Completed patient with a known exit date; activity exists both before and after exit date",
+          "steps": [
+            {
+              "action": "Open Program tab for the Completed patient",
+              "expected": "Top banner: 'Journey as of {exit date}. This patient is no longer active in the program.'"
+            },
+            {
+              "action": "Observe the exit date in the banner",
+              "expected": "Date matches the recorded program completion date"
+            },
+            {
+              "action": "Select various milestones in the left rail",
+              "expected": "All milestone statuses reflect state as-of exit timestamp; no post-exit activity shown"
+            },
+            {
+              "action": "Select a milestone that was In Progress at exit",
+              "expected": "Status chip shows 'In progress' \u2014 the exit-time state; not updated to any post-exit state"
+            },
+            {
+              "action": "Observe the progress bar in the centre column",
+              "expected": "X/N values reflect completion as-of exit; no post-exit completions counted"
+            },
+            {
+              "action": "Navigate away and back to the same patient",
+              "expected": "Banner reappears; frozen state persists \u2014 data is not refreshed from live state on re-navigation"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-08",
+            "C2 AC \u2014 as-of-exit Completed patient"
+          ]
+        },
+        {
+          "id": "TC-C2-006",
+          "title": "Dropped Out patient journey is frozen with exit banner",
+          "objective": "Verify Dropped Out patient's journey is frozen at drop-out timestamp with the same informational banner as Completed",
+          "preconditions": "A Dropped Out patient with a recorded drop-out date",
+          "steps": [
+            {
+              "action": "Open Program tab for Dropped Out patient",
+              "expected": "Top banner: 'Journey as of {drop-out date}. This patient is no longer active in the program.'"
+            },
+            {
+              "action": "Observe the milestone menu",
+              "expected": "Milestones shown with statuses frozen at drop-out timestamp"
+            },
+            {
+              "action": "Select a milestone and observe content items",
+              "expected": "Completion states, dates, and engagement data all reflect state as-of drop-out"
+            },
+            {
+              "action": "Verify the Add action kebab in the header",
+              "expected": "Kebab IS present for Dropped Out patient (Change program status is available)"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-07",
+            "FR-08",
+            "C2 AC \u2014 as-of-exit Dropped Out"
+          ]
+        },
+        {
+          "id": "TC-C2-007",
+          "title": "Educator coaching prep \u2014 full Journey 3 milestone scan through content detail and notes",
+          "objective": "Validate Journey 3 (Educator hybrid prep): scanning milestone menu, reviewing content, previewing items, and checking notes",
+          "preconditions": "Active Hybrid patient; In Progress milestone with Required items; prior milestone has saved notes; C1, C2, C3, C4 deployed",
+          "steps": [
+            {
+              "action": "Open patient profile as Educator; click Program tab",
+              "expected": "Tab renders; first In Progress milestone auto-selected"
+            },
+            {
+              "action": "Scan the milestone menu for the In Progress milestone",
+              "expected": "In Progress chips display Daybreak Blue colour"
+            },
+            {
+              "action": "Select the In Progress milestone",
+              "expected": "Getting started section shows Required items; completionPath annotations visible on completed Hybrid topics"
+            },
+            {
+              "action": "Review completion indicators on Required items",
+              "expected": "Correct indicators: app completion (mobile icon + date + check), session completion (date + check), in-progress (Polar Green background)"
+            },
+            {
+              "action": "Activate an upcoming Required item to preview content",
+              "expected": "Content preview modal opens (C3); content renders read-only; audit log written"
+            },
+            {
+              "action": "Close the modal; navigate to a prior completed milestone",
+              "expected": "Prior milestone shows N/N progress; all items show completion indicators"
+            },
+            {
+              "action": "Scroll to the Milestone Notes panel for the prior milestone",
+              "expected": "Notes panel shows previously saved notes in newest-first order"
+            },
+            {
+              "action": "Measure total elapsed time from step 1 to step 7",
+              "expected": "< 30 s for \u2265 90% of test attempts (SC-003)"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-02",
+            "FR-04",
+            "FR-09",
+            "FR-15",
+            "SC-003",
+            "Journey J3"
+          ]
+        },
+        {
+          "id": "TC-C2-008",
+          "title": "Supervisor compliance review \u2014 stalled milestone identification with engagement-delayed check",
+          "objective": "Validate Journey 2 (Supervisor compliance): identify a stalled Available milestone, review engagement signals, handle engagement-delayed state correctly",
+          "preconditions": "Active patient with a stalled Available milestone; some items have engagementDelayed: true; user logged in as Supervisor",
+          "steps": [
+            {
+              "action": "Open patient profile as Supervisor; click Program tab",
+              "expected": "Tab renders; milestone menu visible"
+            },
+            {
+              "action": "Scan the milestone menu for Available milestones (not In Progress)",
+              "expected": "Available milestone chips display Calendula Gold colour"
+            },
+            {
+              "action": "Select the stalled Available milestone",
+              "expected": "Centre column shows 0/N or low X/N progress; most items are not started"
+            },
+            {
+              "action": "Identify items with engagementDelayed: true",
+              "expected": "'Engagement data may be delayed' badge visible; no zero values rendered"
+            },
+            {
+              "action": "Hover over the engagement-delayed badge",
+              "expected": "Tooltip shows last successful sync timestamp"
+            },
+            {
+              "action": "Record observation about delayed data",
+              "expected": "Badge is informational; Supervisor records in operational system; does not assume non-completion based on delayed data (per FR-05)"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C2",
+          "spec_refs": [
+            "FR-04",
+            "FR-05",
+            "SC-004",
+            "Journey J2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "Content Preview Modal",
+      "base_priority_id": 3,
+      "spec_refs": [
+        "FR-06",
+        "FR-13",
+        "NFR-01",
+        "NFR-05",
+        "NFR-06"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C3-001",
+          "title": "Article item opens in read-only modal with correct focus trap and keyboard behaviour",
+          "objective": "Verify that activating an Article content item opens a Lumen Modal (large) with focus trap, Esc/Close behaviour, and focus restoration",
+          "preconditions": "Active patient milestone with at least one Article item; C1 and C2 rendered with item rows visible",
+          "steps": [
+            {
+              "action": "Click an Article item row",
+              "expected": "Content preview modal opens; focus moves to first focusable element inside modal"
+            },
+            {
+              "action": "Tab through the modal",
+              "expected": "Focus remains trapped inside modal; Tab from last element wraps to first"
+            },
+            {
+              "action": "Observe modal content",
+              "expected": "Article content renders read-only; no edit affordances; no submit button; modal size is large"
+            },
+            {
+              "action": "Verify modal ARIA attributes",
+              "expected": "role='dialog', aria-modal='true', accessible name matching item title"
+            },
+            {
+              "action": "Press Escape",
+              "expected": "Modal closes; focus returns to the Article item row that triggered the open"
+            },
+            {
+              "action": "Re-open the modal; click the Close (\u00d7) button",
+              "expected": "Modal closes; focus returns to the originating row"
+            },
+            {
+              "action": "Tab to item row; press Enter to activate",
+              "expected": "Modal opens identically to click activation"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C3",
+          "spec_refs": [
+            "FR-06",
+            "NFR-01",
+            "C3 AC \u2014 item row activation",
+            "UX Spec \u00a76 modal accessibility"
+          ]
+        },
+        {
+          "id": "TC-C3-002",
+          "title": "All six resource types render read-only with type-specific behaviour",
+          "objective": "Verify all six resource types render in read-only form with no submit/edit affordances; Quiz shows patient answers and score",
+          "preconditions": "A milestone containing at least one of each resource type; all items have been interacted with by the patient",
+          "steps": [
+            {
+              "action": "Open the Article item modal",
+              "expected": "Read-only rich-text view; no editing cursor or form fields"
+            },
+            {
+              "action": "Open the Video item modal",
+              "expected": "Video player renders with viewing controls; no upload or replace controls"
+            },
+            {
+              "action": "Open the Quiz item modal",
+              "expected": "Quiz questions with patient's recorded answer selections highlighted; correct/incorrect indicators; score shown; no re-submit button"
+            },
+            {
+              "action": "Open the Flashcards item modal",
+              "expected": "Flashcard deck renders; flip interaction may be available (read-only browse); no edit affordances"
+            },
+            {
+              "action": "Open the Questionnaire item modal",
+              "expected": "Questions and patient's recorded answers render read-only; no submit affordance"
+            },
+            {
+              "action": "Open the To-do item modal",
+              "expected": "To-do list with patient's checked/unchecked items; checkboxes are read-only (not interactive)"
+            },
+            {
+              "action": "For each type, verify tile colour matches UX Spec \u00a72",
+              "expected": "Article=accent-1, Flashcards=accent-2, Video=accent-3, Questionnaire=accent-4; Quiz and To-do per design resolution"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C3",
+          "spec_refs": [
+            "FR-06",
+            "C3 AC \u2014 six resource types",
+            "UX Spec \u00a72 tile colours"
+          ]
+        },
+        {
+          "id": "TC-C3-003",
+          "title": "Audit log entry written on each successful content preview open with correct fields",
+          "objective": "Verify every successful modal render writes an audit log entry with all required fields, and idempotency via client UUID prevents duplicate entries",
+          "preconditions": "Active patient; CSR logged in; access to audit log query; two distinct content items available",
+          "steps": [
+            {
+              "action": "Open content Item A modal; wait for full render",
+              "expected": "Modal renders successfully"
+            },
+            {
+              "action": "Query the audit log for recent entries for this patient",
+              "expected": "One entry: eventType='JOURNEY_CONTENT_PREVIEW_OPENED', patientId, contentItemId=Item A, role=CSR, userId, timestamp within 5 s"
+            },
+            {
+              "action": "Close modal; re-open the same item immediately (same client UUID reused)",
+              "expected": "Modal opens again"
+            },
+            {
+              "action": "Query audit log again",
+              "expected": "Only one additional entry if new UUID generated; no duplicate if same UUID reused (idempotency confirmed)"
+            },
+            {
+              "action": "Open content Item B",
+              "expected": "Modal opens for Item B"
+            },
+            {
+              "action": "Query audit log",
+              "expected": "New separate entry for Item B with contentItemId=Item B; Item A entry unchanged"
+            },
+            {
+              "action": "Log in as Supervisor and open Item A",
+              "expected": "New audit entry with role=Supervisor and Supervisor's userId"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C3",
+          "spec_refs": [
+            "NFR-05",
+            "C3 AC \u2014 audit log on successful render",
+            "C6 AC \u2014 audit write fields"
+          ]
+        },
+        {
+          "id": "TC-C3-004",
+          "title": "Completed patient with closed access window sees informational banner in modal",
+          "objective": "Verify the access-window banner renders for Completed patients whose app access window has closed",
+          "preconditions": "A Completed patient whose access window has expired (C6 returns accessWindowClosed: true)",
+          "steps": [
+            {
+              "action": "Open Program tab for the Completed patient",
+              "expected": "Journey frozen at exit timestamp (C2 as-of-exit behaviour)"
+            },
+            {
+              "action": "Activate any content item row",
+              "expected": "Content preview modal opens"
+            },
+            {
+              "action": "Observe the modal header area",
+              "expected": "Banner visible: 'The patient no longer has access to this content in the app.'"
+            },
+            {
+              "action": "Verify content is still visible below/behind the banner",
+              "expected": "Content renders in read-only form; portal agent can still see it"
+            },
+            {
+              "action": "Open a second item",
+              "expected": "Banner appears in that modal too \u2014 applies to all items for this patient"
+            },
+            {
+              "action": "Open same items for an Active patient (access window open)",
+              "expected": "No banner appears \u2014 banner is lifecycle + access-window conditional"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C3",
+          "spec_refs": [
+            "FR-13",
+            "C3 AC \u2014 closed access window banner"
+          ]
+        },
+        {
+          "id": "TC-C3-005",
+          "title": "Modal error state shows retry without writing a partial audit log entry",
+          "objective": "Verify content load failure renders inline error with Retry, and no audit entry is written until a successful render",
+          "preconditions": "Active patient; network interceptor to simulate 500 from content API",
+          "steps": [
+            {
+              "action": "Intercept the content-fetch API to return 500",
+              "expected": "Preparation complete"
+            },
+            {
+              "action": "Activate a content item row",
+              "expected": "Modal opens; inline error component renders instead of content"
+            },
+            {
+              "action": "Observe the error component",
+              "expected": "User-friendly message (no stack trace); actions: 'Retry' and 'Close'"
+            },
+            {
+              "action": "Query audit log",
+              "expected": "No audit entry for this open attempt \u2014 entry not written on failure"
+            },
+            {
+              "action": "Click Retry (API still failing)",
+              "expected": "New request fires; error state persists"
+            },
+            {
+              "action": "Restore API to success; click Retry",
+              "expected": "Content renders; no error shown"
+            },
+            {
+              "action": "Query audit log after successful retry",
+              "expected": "One audit entry now exists; timestamp reflects the successful render time"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 3,
+          "child_ref": "C3",
+          "spec_refs": [
+            "C3 AC \u2014 content load failure",
+            "NFR-05 audit integrity"
+          ]
+        },
+        {
+          "id": "TC-C3-006",
+          "title": "Supervisor compliance review \u2014 multiple content items opened in sequence without UI degradation",
+          "objective": "Validate compliance review flow: opening multiple items in sequence, verifying each audit entry, without UI state degradation",
+          "preconditions": "Active patient milestone with 3+ Required items; logged in as Supervisor; C1, C2, C3 deployed",
+          "steps": [
+            {
+              "action": "Open patient profile as Supervisor; navigate to Program tab",
+              "expected": "Tab renders; milestone selected"
+            },
+            {
+              "action": "Open Item 1 from the Getting started section",
+              "expected": "Modal opens with Item 1 content; audit entry written"
+            },
+            {
+              "action": "Close Item 1; open Item 2",
+              "expected": "Modal closes cleanly; focus returns to Item 1 row; Item 2 modal opens"
+            },
+            {
+              "action": "Close Item 2; open Item 3",
+              "expected": "Clean open/close cycle"
+            },
+            {
+              "action": "Query audit log",
+              "expected": "Three separate entries: one per item, each with correct contentItemId and Supervisor role"
+            },
+            {
+              "action": "Navigate to different milestone and open an item there",
+              "expected": "Modal opens for new milestone item; no residual state from prior milestone items"
+            },
+            {
+              "action": "Verify milestone detail after multiple modal openings",
+              "expected": "Completion indicators, progress bar, and section layout unchanged from before any modals were opened"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C3",
+          "spec_refs": [
+            "FR-06",
+            "NFR-05",
+            "SC-004",
+            "Journey J2"
+          ]
+        },
+        {
+          "id": "TC-C3-007",
+          "title": "Audit log idempotency \u2014 duplicate client UUID does not create duplicate log entry",
+          "objective": "Verify the audit log write is idempotent: same client UUID submitted twice results in only one log entry",
+          "preconditions": "Access to API-level testing; ability to replay the audit write request with the same client UUID",
+          "steps": [
+            {
+              "action": "Open a content item; capture the client UUID in the audit write request",
+              "expected": "UUID captured"
+            },
+            {
+              "action": "Query audit log \u2014 confirm one entry with this UUID",
+              "expected": "One entry exists"
+            },
+            {
+              "action": "Replay the audit write API request with the same client UUID",
+              "expected": "API returns 200 (not 201); no new entry created"
+            },
+            {
+              "action": "Query audit log again",
+              "expected": "Still exactly one entry for this UUID \u2014 no duplicate"
+            },
+            {
+              "action": "Replay with a different UUID for the same item",
+              "expected": "A new second entry is created \u2014 UUID is the idempotency key, not the item itself"
+            }
+          ],
+          "test_type": "permission",
+          "priority_id": 4,
+          "child_ref": "C3",
+          "spec_refs": [
+            "NFR-05",
+            "C3 \u00a73.4 idempotency",
+            "C6 AC \u2014 idempotent audit via client UUID"
+          ]
+        },
+        {
+          "id": "TC-C3-008",
+          "title": "Post-exit review \u2014 content preview for Completed patient within access window has no banner",
+          "objective": "Validate Journey 4 (post-exit review): Completed patient within access window has no access banner; preview opens normally",
+          "preconditions": "A Completed patient whose access window is still open (recently completed); C1, C2, C3 deployed",
+          "steps": [
+            {
+              "action": "Open patient profile; click Program tab",
+              "expected": "As-of-exit banner visible: 'Journey as of {exit date}...'"
+            },
+            {
+              "action": "Navigate the frozen milestone menu",
+              "expected": "All milestones show statuses as-of exit; no live updates"
+            },
+            {
+              "action": "Activate a content item",
+              "expected": "Modal opens; NO 'patient no longer has access' banner \u2014 access window is still open"
+            },
+            {
+              "action": "Close modal; verify audit log",
+              "expected": "Audit entry written normally"
+            },
+            {
+              "action": "Simulate access window closing (or use a patient with closed window)",
+              "expected": "Re-opening the same item now shows the 'no longer has access' banner"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 2,
+          "child_ref": "C3",
+          "spec_refs": [
+            "FR-08",
+            "FR-13",
+            "Journey J4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "Milestone Notes",
+      "base_priority_id": 2,
+      "spec_refs": [
+        "FR-09",
+        "NFR-01",
+        "NFR-04"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C4-001",
+          "title": "Educator adds and saves a milestone note \u2014 full happy path",
+          "objective": "Verify the full add-note flow: expand panel, type note, save, see note appended at top with success toast",
+          "preconditions": "Active patient; Educator logged in; Notes panel collapsed",
+          "steps": [
+            {
+              "action": "Navigate to Program tab; select any In Progress milestone",
+              "expected": "Milestone detail renders; Notes panel visible at bottom (collapsed)"
+            },
+            {
+              "action": "Click anywhere on the Notes panel header row",
+              "expected": "Panel expands; chevron rotates 180\u00b0 over 150 ms ease-out; textarea visible; existing notes appear above textarea"
+            },
+            {
+              "action": "Click into the textarea",
+              "expected": "Save button is disabled; Discard button is hidden"
+            },
+            {
+              "action": "Type note: 'Patient reviewed Module 1 videos; prefers visual content. Schedule session for Q&A.'",
+              "expected": "Save button becomes enabled; Discard button appears"
+            },
+            {
+              "action": "Click Save",
+              "expected": "API request fires; Save button shows loading state"
+            },
+            {
+              "action": "API returns success",
+              "expected": "New note appears at top of notes list with author name and current timestamp; textarea clears; Lumen toast 'Note saved' appears"
+            },
+            {
+              "action": "Verify the note list order",
+              "expected": "New note is at the top in newest-first order; prior notes shifted down"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C4",
+          "spec_refs": [
+            "FR-09",
+            "C4 AC \u2014 happy path save"
+          ]
+        },
+        {
+          "id": "TC-C4-002",
+          "title": "Save button disabled until non-whitespace text entered",
+          "objective": "Verify Save remains disabled for empty or whitespace-only input, and enables on first non-whitespace character",
+          "preconditions": "Notes panel expanded; textarea empty",
+          "steps": [
+            {
+              "action": "Expand Notes panel; click into textarea",
+              "expected": "Save is disabled; Discard is hidden"
+            },
+            {
+              "action": "Type only 5 spaces",
+              "expected": "Save remains disabled \u2014 whitespace-only does not enable Save"
+            },
+            {
+              "action": "Type a Tab character",
+              "expected": "Save remains disabled"
+            },
+            {
+              "action": "Type one regular character (e.g. 'a') after the spaces",
+              "expected": "Save becomes enabled; Discard appears"
+            },
+            {
+              "action": "Delete the 'a' leaving only spaces",
+              "expected": "Save returns to disabled"
+            },
+            {
+              "action": "Clear all content from the textarea",
+              "expected": "Save is disabled; Discard disappears"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 2,
+          "child_ref": "C4",
+          "spec_refs": [
+            "C4 AC \u2014 Save disabled for empty/whitespace input"
+          ]
+        },
+        {
+          "id": "TC-C4-003",
+          "title": "Unsaved note guard blocks milestone change, tab switch, and patient navigation",
+          "objective": "Verify the unsaved-note guard fires on milestone change, tab switch, and navigation to another patient when a draft exists",
+          "preconditions": "Notes panel expanded with non-whitespace draft text; multiple milestones available; another patient in portal",
+          "steps": [
+            {
+              "action": "Expand Notes panel; type draft text",
+              "expected": "Draft text present; Save enabled"
+            },
+            {
+              "action": "Click a different milestone in the left rail",
+              "expected": "alertdialog: 'Unsaved note \u2014 Please save it or discard before leaving'; milestone selection does NOT change"
+            },
+            {
+              "action": "Click Discard in the dialog",
+              "expected": "Draft clears; selected milestone switches; Notes panel auto-collapses or stays open per state"
+            },
+            {
+              "action": "Type another draft; attempt to click the Overview tab",
+              "expected": "Same alertdialog appears; tab switch is blocked"
+            },
+            {
+              "action": "Click Save in the dialog",
+              "expected": "Note saves (success toast); then tab switch proceeds"
+            },
+            {
+              "action": "Type a third draft; navigate to a different patient",
+              "expected": "alertdialog blocks navigation; user must resolve the draft"
+            },
+            {
+              "action": "Test with whitespace-only draft; attempt to change milestone",
+              "expected": "Whitespace-only draft does NOT trigger the guard (consistent with Save being disabled for whitespace)"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C4",
+          "spec_refs": [
+            "C4 AC \u2014 unsaved note guard on milestone change and navigation",
+            "UX Spec \u00a73.3 Rules"
+          ]
+        },
+        {
+          "id": "TC-C4-004",
+          "title": "Keyboard shortcuts \u2014 Cmd+Enter saves, Enter inserts newline, Esc triggers discard confirmation",
+          "objective": "Verify keyboard shortcuts for save (Cmd/Ctrl+Enter), newline (Enter), and discard with confirmation (Esc) in the Notes textarea",
+          "preconditions": "Notes panel expanded; cursor in the textarea",
+          "steps": [
+            {
+              "action": "Expand Notes panel; click into textarea; type note text",
+              "expected": "Save enabled"
+            },
+            {
+              "action": "Press Enter (without Cmd/Ctrl)",
+              "expected": "Newline inserted in textarea \u2014 Enter is NOT a save shortcut"
+            },
+            {
+              "action": "Press Cmd+Enter (macOS) or Ctrl+Enter (Windows/Linux)",
+              "expected": "Save fires; note appended; toast 'Note saved'; textarea clears"
+            },
+            {
+              "action": "Type a new note; press Esc",
+              "expected": "alertdialog or inline confirmation asking to discard the draft"
+            },
+            {
+              "action": "Confirm discard",
+              "expected": "Draft clears; textarea empty; Save disabled"
+            },
+            {
+              "action": "Type a new note; press Esc; cancel the discard",
+              "expected": "Draft preserved; textarea retains the text"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 2,
+          "child_ref": "C4",
+          "spec_refs": [
+            "C4 AC \u2014 keyboard shortcuts",
+            "UX Spec \u00a73.3 Textarea behaviours"
+          ]
+        },
+        {
+          "id": "TC-C4-005",
+          "title": "Danger-styled 'Unsaved note' pill shows on collapsed header with draft text",
+          "objective": "Verify collapsing the Notes panel with an active draft shows a danger-styled 'Unsaved note' pill on the header",
+          "preconditions": "Notes panel expanded; non-whitespace text in the textarea",
+          "steps": [
+            {
+              "action": "Expand Notes panel; type draft text",
+              "expected": "Panel open; text present"
+            },
+            {
+              "action": "Click the Notes header to collapse the panel",
+              "expected": "Panel collapses; chevron rotates back"
+            },
+            {
+              "action": "Observe the collapsed header",
+              "expected": "Pill labelled 'Unsaved note' visible on header row; styled with Text/critical (#e60000) colour \u2014 danger styling"
+            },
+            {
+              "action": "Click the header to expand again",
+              "expected": "Panel expands; draft text still present in textarea"
+            },
+            {
+              "action": "Save the draft",
+              "expected": "Note saved; textarea clears; 'Unsaved note' pill disappears from the header"
+            },
+            {
+              "action": "Re-collapse the empty panel",
+              "expected": "No 'Unsaved note' pill \u2014 pill only appears with active draft"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 2,
+          "child_ref": "C4",
+          "spec_refs": [
+            "C4 AC \u2014 unsaved-note-collapsed state",
+            "UX Spec \u00a73.3 unsaved-note-collapsed",
+            "UX Spec \u00a72 danger styling"
+          ]
+        },
+        {
+          "id": "TC-C4-006",
+          "title": "Notes save API error preserves draft and shows inline retry",
+          "objective": "Verify that a save failure preserves the draft text and shows an inline error with Retry",
+          "preconditions": "Notes panel open; network interceptor simulates 500 on notes create endpoint",
+          "steps": [
+            {
+              "action": "Intercept notes create API to return 500",
+              "expected": "Preparation complete"
+            },
+            {
+              "action": "Type a note; click Save",
+              "expected": "API request fires; loading state shows"
+            },
+            {
+              "action": "API returns 500",
+              "expected": "Inline error appears within Notes panel; 'Note saved' toast does NOT appear"
+            },
+            {
+              "action": "Verify draft is preserved",
+              "expected": "Note text still present in textarea, unmodified"
+            },
+            {
+              "action": "Verify Retry option is visible",
+              "expected": "A Retry action/button visible near the error message"
+            },
+            {
+              "action": "Restore API; click Retry",
+              "expected": "Save succeeds; note at top of list; toast 'Note saved'; textarea clears; error disappears"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 3,
+          "child_ref": "C4",
+          "spec_refs": [
+            "C4 AC \u2014 API error on save"
+          ]
+        },
+        {
+          "id": "TC-C4-007",
+          "title": "Educator hybrid prep \u2014 review prior milestone notes before adding a new session note",
+          "objective": "Validate cross-child Educator flow: reading prior notes as part of coaching prep before adding a new session note",
+          "preconditions": "Active Hybrid patient; prior milestone has 2+ saved notes; current In Progress milestone has no notes; C1, C2, C4 deployed",
+          "steps": [
+            {
+              "action": "Open patient profile as Educator; click Program tab",
+              "expected": "Tab renders; auto-selection to first In Progress milestone"
+            },
+            {
+              "action": "Select the prior completed milestone",
+              "expected": "Milestone detail renders for prior milestone"
+            },
+            {
+              "action": "Expand the Milestone Notes panel",
+              "expected": "Notes panel opens; prior session notes visible in newest-first order"
+            },
+            {
+              "action": "Read the two prior notes",
+              "expected": "Notes show author, timestamp, and full text \u2014 Educator can review prior session prep"
+            },
+            {
+              "action": "Switch to the current In Progress milestone",
+              "expected": "Unsaved-note guard does NOT fire (panel is read-only, no draft text)"
+            },
+            {
+              "action": "Expand Notes for current milestone; type a new pre-session note",
+              "expected": "Input accepts text; Save enabled"
+            },
+            {
+              "action": "Save the note",
+              "expected": "Note appears at top; success toast shown"
+            },
+            {
+              "action": "Navigate back to prior milestone; verify its notes are unchanged",
+              "expected": "Prior milestone notes list unaffected by new note on current milestone"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C4",
+          "spec_refs": [
+            "FR-09",
+            "SC-003",
+            "Journey J3"
+          ]
+        },
+        {
+          "id": "TC-C4-008",
+          "title": "Notes panel chevron animation and reduced-motion compliance",
+          "objective": "Verify Notes panel chevron animation, aria-expanded toggling, and prefers-reduced-motion compliance",
+          "preconditions": "Notes panel visible; accessible name and ARIA roles set per UX Spec \u00a76",
+          "steps": [
+            {
+              "action": "Observe Notes panel header aria-expanded attribute when collapsed",
+              "expected": "aria-expanded='false'"
+            },
+            {
+              "action": "Click header to expand",
+              "expected": "Chevron animates 180\u00b0 over 150 ms ease-out; panel opens; aria-expanded='true'"
+            },
+            {
+              "action": "Enable prefers-reduced-motion: reduce in browser/OS",
+              "expected": "No change to functionality"
+            },
+            {
+              "action": "Collapse and re-expand Notes panel",
+              "expected": "Chevron snaps instantly \u2014 no animation; panel still opens/closes correctly"
+            },
+            {
+              "action": "Verify panel ARIA attributes",
+              "expected": "Panel has role='region' and aria-label (e.g. 'Milestone Notes') per UX Spec \u00a76"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 1,
+          "child_ref": "C4",
+          "spec_refs": [
+            "NFR-01",
+            "NFR-04",
+            "UX Spec \u00a73.3",
+            "UX Spec \u00a75 Motion",
+            "UX Spec \u00a76 Accessibility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Patient Header \u2014 Program Tracker Pills & Add Action Submenu",
+      "base_priority_id": 3,
+      "spec_refs": [
+        "FR-10",
+        "FR-14",
+        "NFR-01"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C5-001",
+          "title": "Program tracker pill row renders N+2 pills with correct Lumen status colours",
+          "objective": "Verify tracker pill row renders correct number and colour of pills matching milestone-list data",
+          "preconditions": "Active patient with 5 topic milestones; milestone statuses span all four states",
+          "steps": [
+            {
+              "action": "Open any patient profile page",
+              "expected": "Patient header visible at the top"
+            },
+            {
+              "action": "Observe the tracker pill row",
+              "expected": "7 pills: flag (Intro), 5 numbered (topics 1\u20135), trophy (Outro)"
+            },
+            {
+              "action": "Verify pill colours per status",
+              "expected": "Locked: Fill/disabled; Available: Fill/Tags/In Progress (Calendula Gold); In Progress: Fill/Tags/Scheduled (Daybreak Blue); Completed: Fill/Tags/Completed (Polar Green)"
+            },
+            {
+              "action": "Verify pill row is non-interactive",
+              "expected": "Default cursor (not pointer); clicking a pill does not navigate or select"
+            },
+            {
+              "action": "Verify pills match milestone menu colours on Program tab",
+              "expected": "Navigate to Program tab; milestone chip statuses match header pill statuses for the same milestones"
+            },
+            {
+              "action": "Navigate to Overview tab",
+              "expected": "Tracker pill row remains visible \u2014 header is sticky across all tabs"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 2,
+          "child_ref": "C5",
+          "spec_refs": [
+            "FR-14",
+            "C5 AC \u2014 pill row rendering",
+            "UX Spec \u00a73.4",
+            "UX Spec \u00a72 status tokens"
+          ]
+        },
+        {
+          "id": "TC-C5-002",
+          "title": "Pill callout shows correct copy for topic and non-topic pills on hover and focus",
+          "objective": "Verify hover/focus callout renders with correct copy: topic pills 'status / Topic N: title', non-topic pills 'status / title'",
+          "preconditions": "Active patient with at least one topic pill and Program Intro (flag) and Outro (trophy) pills",
+          "steps": [
+            {
+              "action": "Hover over a numbered topic pill (e.g. pill '2')",
+              "expected": "Callout at z-index 500; text: '{status} / Topic 2: {milestone title}'"
+            },
+            {
+              "action": "Hover over the flag (Program Intro) pill",
+              "expected": "Callout: '{status} / {Program Intro title}' \u2014 no 'Topic N:' prefix"
+            },
+            {
+              "action": "Hover over the trophy (Outro) pill",
+              "expected": "Callout: '{status} / {Outro title}' \u2014 no 'Topic N:' prefix"
+            },
+            {
+              "action": "Tab keyboard focus to a topic pill",
+              "expected": "Callout appears identically to hover; pill has role='img' with aria-label matching callout text"
+            },
+            {
+              "action": "Move mouse away / blur focus",
+              "expected": "Callout closes"
+            },
+            {
+              "action": "Hover over a Locked topic pill",
+              "expected": "Callout shows: 'Locked / Topic {N}: {title}'"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 2,
+          "child_ref": "C5",
+          "spec_refs": [
+            "C5 AC \u2014 pill callout copy",
+            "UX Spec \u00a73.4",
+            "UX Spec \u00a76 tracker pill ARIA"
+          ]
+        },
+        {
+          "id": "TC-C5-003",
+          "title": "Referred patient submenu shows exactly the correct action set for any role",
+          "objective": "Verify kebab submenu for Referred patient shows exactly two actions: 'Send non-app consent link' and 'Re-send SMS invite' \u2014 for any role",
+          "preconditions": "A Referred patient; CSR logged in",
+          "steps": [
+            {
+              "action": "Open a Referred patient profile",
+              "expected": "Header kebab (\u22ee) visible"
+            },
+            {
+              "action": "Click the kebab",
+              "expected": "Lumen Menu opens; aria-haspopup='menu' and aria-expanded='true' on the button"
+            },
+            {
+              "action": "Count and read the menu items",
+              "expected": "Exactly two items: 'Send non-app consent link' and 'Re-send SMS invite' \u2014 no other items"
+            },
+            {
+              "action": "Press Escape",
+              "expected": "Menu closes; aria-expanded='false'"
+            },
+            {
+              "action": "Log in as Supervisor; open same Referred patient; activate kebab",
+              "expected": "Same two items \u2014 submenu for Referred is identical across all roles"
+            },
+            {
+              "action": "Log in as Educator; confirm the same result",
+              "expected": "Same two items"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C5",
+          "spec_refs": [
+            "FR-10",
+            "C5 AC \u2014 Referred patient submenu",
+            "UX Spec \u00a73.4"
+          ]
+        },
+        {
+          "id": "TC-C5-004",
+          "title": "Active patient \u2014 Supervisor sees 'Disable chat' in danger styling; CSR does not",
+          "objective": "Verify Supervisor submenu for Active patient includes 'Disable chat for patient' in danger styling, while CSR submenu omits it entirely",
+          "preconditions": "An Active patient; two browser sessions \u2014 one as CSR, one as Supervisor",
+          "steps": [
+            {
+              "action": "Open Active patient as Supervisor; activate kebab",
+              "expected": "Menu opens"
+            },
+            {
+              "action": "Observe menu items as Supervisor",
+              "expected": "Two items: 'Change program status' (default styling) and 'Disable chat for patient'"
+            },
+            {
+              "action": "Inspect 'Disable chat for patient' styling",
+              "expected": "Text rendered in Text/critical colour (#e60000) \u2014 danger styling per UX Spec \u00a72"
+            },
+            {
+              "action": "Open same patient as CSR; activate kebab",
+              "expected": "Menu opens"
+            },
+            {
+              "action": "Observe CSR menu items",
+              "expected": "Only 'Change program status' present; 'Disable chat for patient' is absent \u2014 not in DOM"
+            },
+            {
+              "action": "Inspect the DOM in CSR session",
+              "expected": "No disabled 'Disable chat' button; item is entirely omitted"
+            },
+            {
+              "action": "Navigate Supervisor menu with keyboard",
+              "expected": "Both items navigable with \u2191/\u2193 arrows; Enter activates focused item"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C5",
+          "spec_refs": [
+            "FR-10",
+            "C5 AC \u2014 Active Supervisor submenu",
+            "UX Spec \u00a73.4",
+            "UX Spec \u00a72 danger styling"
+          ]
+        },
+        {
+          "id": "TC-C5-005",
+          "title": "Completed, Pending, Rejected, and Activation Failed patients hide the kebab menu",
+          "objective": "Verify that four specific lifecycle states do not show the kebab at all",
+          "preconditions": "Test patients in each of: Completed, Pending, Rejected, Activation Failed",
+          "steps": [
+            {
+              "action": "Open a Completed patient profile",
+              "expected": "Patient header renders; kebab (\u22ee) button is not present"
+            },
+            {
+              "action": "Open a Pending patient profile",
+              "expected": "Kebab absent"
+            },
+            {
+              "action": "Open a Rejected patient profile",
+              "expected": "Kebab absent"
+            },
+            {
+              "action": "Open an Activation Failed patient profile",
+              "expected": "Kebab absent"
+            },
+            {
+              "action": "Inspect the DOM for each lifecycle state",
+              "expected": "No kebab button element in DOM (not merely hidden/invisible)"
+            },
+            {
+              "action": "Open an Active patient profile",
+              "expected": "Kebab IS present \u2014 confirms absence above is lifecycle-gated, not a bug"
+            }
+          ],
+          "test_type": "negative",
+          "priority_id": 3,
+          "child_ref": "C5",
+          "spec_refs": [
+            "C5 AC \u2014 Completed/Pending/Rejected/Activation Failed kebab hidden",
+            "UX Spec \u00a73.4"
+          ]
+        },
+        {
+          "id": "TC-C5-006",
+          "title": "Dropped Out patient kebab shows 'Change program status' only",
+          "objective": "Verify Dropped Out patient shows the kebab with 'Change program status' (per UX Spec \u00a73.4 table)",
+          "preconditions": "A Dropped Out patient",
+          "steps": [
+            {
+              "action": "Open a Dropped Out patient profile",
+              "expected": "Kebab (\u22ee) present in the header"
+            },
+            {
+              "action": "Activate the kebab",
+              "expected": "Menu opens with 'Change program status' item"
+            },
+            {
+              "action": "Verify no other items are present",
+              "expected": "Only 'Change program status'; no Disable chat, no consent/SMS items"
+            },
+            {
+              "action": "Activate 'Change program status'",
+              "expected": "Routes to existing PSP Change Program Status flow (no new flow for C5)"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C5",
+          "spec_refs": [
+            "C5 AC",
+            "UX Spec \u00a73.4 Dropped Out row"
+          ]
+        },
+        {
+          "id": "TC-C5-007",
+          "title": "Supervisor completes a status change via Add action submenu \u2014 full end-to-end flow",
+          "objective": "Validate the end-to-end Add action flow: Supervisor opens kebab, selects 'Change program status', completes PSP flow, and header updates",
+          "preconditions": "Active patient; Supervisor logged in; existing Change Program Status PSP flow is functional",
+          "steps": [
+            {
+              "action": "Open Active patient as Supervisor; observe tracker pills",
+              "expected": "Pills show current milestone statuses"
+            },
+            {
+              "action": "Activate kebab; click 'Change program status'",
+              "expected": "Routes to existing PSP Change Program Status modal/flow"
+            },
+            {
+              "action": "Complete the status change (e.g. change to Completed)",
+              "expected": "PSP flow completes; user returned to patient profile"
+            },
+            {
+              "action": "Observe the patient header",
+              "expected": "Header reflects new lifecycle status; tracker pills update to reflect frozen/exit state"
+            },
+            {
+              "action": "Navigate to Program tab",
+              "expected": "As-of-exit banner visible (C2 frozen state); milestones reflect new status"
+            },
+            {
+              "action": "Observe kebab visibility after status change to Completed",
+              "expected": "Kebab should now be hidden (TC-C5-005)"
+            }
+          ],
+          "test_type": "e2e_cross_story",
+          "priority_id": 3,
+          "child_ref": "C5",
+          "spec_refs": [
+            "FR-10",
+            "C5 AC",
+            "existing PSP flows"
+          ]
+        },
+        {
+          "id": "TC-C5-008",
+          "title": "Kebab submenu keyboard navigation and close behaviours",
+          "objective": "Verify full keyboard accessibility of the Add action submenu",
+          "preconditions": "Referred patient (2 submenu items); keyboard-only navigation",
+          "steps": [
+            {
+              "action": "Tab keyboard focus to the kebab button",
+              "expected": "Focus ring visible; aria-haspopup='menu' declared"
+            },
+            {
+              "action": "Press Enter or Space",
+              "expected": "Menu opens; focus moves to first menu item; aria-expanded='true'"
+            },
+            {
+              "action": "Press \u2193 (down arrow)",
+              "expected": "Focus moves to second menu item"
+            },
+            {
+              "action": "Press \u2191 (up arrow)",
+              "expected": "Focus returns to first menu item"
+            },
+            {
+              "action": "Press Escape",
+              "expected": "Menu closes; focus returns to kebab button; aria-expanded='false'"
+            },
+            {
+              "action": "Re-open menu; click outside the submenu",
+              "expected": "Menu closes; focus stays wherever the click landed"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 2,
+          "child_ref": "C5",
+          "spec_refs": [
+            "NFR-01",
+            "UX Spec \u00a76 kebab submenu ARIA table"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "title": "Portal Data Access \u2014 Content + Engagement APIs & Audit Logging",
+      "base_priority_id": 4,
+      "spec_refs": [
+        "FR-04",
+        "FR-05",
+        "FR-07",
+        "FR-08",
+        "FR-10",
+        "FR-13",
+        "FR-15",
+        "NFR-02",
+        "NFR-05",
+        "NFR-06"
+      ],
+      "test_cases": [
+        {
+          "id": "TC-C6-001",
+          "title": "Milestone list endpoint returns correct schema with all required fields for Active patient",
+          "objective": "Verify the milestone-list endpoint returns the complete per-milestone schema for an Active patient",
+          "preconditions": "Active patient with milestones in all four statuses; valid portal credentials with patient access",
+          "steps": [
+            {
+              "action": "Authenticate as a portal user with access to the test patient",
+              "expected": "Auth token obtained"
+            },
+            {
+              "action": "Call GET /milestone-list?patientId={id}",
+              "expected": "HTTP 200 response"
+            },
+            {
+              "action": "Validate top-level response fields",
+              "expected": "programStarted: true present"
+            },
+            {
+              "action": "For each milestone, validate required fields",
+              "expected": "Each milestone has: id (string), type ('flag'|'topic'|'trophy'), order (integer), title (string), status ('Locked'|'Available'|'In progress'|'Completed')"
+            },
+            {
+              "action": "Validate availabilityDate for non-Locked milestones",
+              "expected": "availabilityDate is a valid ISO date string for Available, In progress, Completed; absent or null for Locked"
+            },
+            {
+              "action": "Validate ordering",
+              "expected": "Milestones ordered by order field ascending; flag first, trophy last"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-02",
+            "FR-03",
+            "C6 AC \u2014 milestone-list schema for Active patient"
+          ]
+        },
+        {
+          "id": "TC-C6-002",
+          "title": "Item list endpoint includes all required fields including engagementDelayed flag",
+          "objective": "Verify item-list returns all fields required by C2 and C3, including the engagementDelayed boolean",
+          "preconditions": "A milestone with multiple items of different resource types; at least one with engagementDelayed: true",
+          "steps": [
+            {
+              "action": "Call GET /milestone/{milestoneId}/items?patientId={id}",
+              "expected": "HTTP 200"
+            },
+            {
+              "action": "Validate per-item required fields",
+              "expected": "Each item has: id, resourceType (one of six), section ('getting_started'|'supporting'), completionState, engagementDelayed (boolean)"
+            },
+            {
+              "action": "Validate completion timestamp",
+              "expected": "completionTimestamp present as ISO string for completed items; null/absent for not-started"
+            },
+            {
+              "action": "Validate engagementDelayed flag",
+              "expected": "Stale items: engagementDelayed: true; fresh items: false"
+            },
+            {
+              "action": "Verify no zero values when engagementDelayed is true",
+              "expected": "When engagementDelayed: true, engagement count fields are null/absent \u2014 not zero"
+            },
+            {
+              "action": "Validate section distribution",
+              "expected": "getting_started items = Required; supporting items = Optional"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-04",
+            "FR-05",
+            "C6 AC \u2014 item-list schema"
+          ]
+        },
+        {
+          "id": "TC-C6-003",
+          "title": "Hybrid topic response includes completionPath field with correct values",
+          "objective": "Verify the API includes completionPath on completed Hybrid topics with correct 'materials' or 'session' values",
+          "preconditions": "A Hybrid patient with one topic completed via 'session' and one via 'materials'",
+          "steps": [
+            {
+              "action": "Call item-list for a Hybrid patient's completed topic milestone",
+              "expected": "HTTP 200"
+            },
+            {
+              "action": "Locate a topic completed via session",
+              "expected": "completionPath: 'session' present on the item"
+            },
+            {
+              "action": "Locate a topic completed via materials",
+              "expected": "completionPath: 'materials' present"
+            },
+            {
+              "action": "Locate an in-progress or not-started topic",
+              "expected": "completionPath is null or absent \u2014 only on completed items"
+            },
+            {
+              "action": "Locate a non-Hybrid patient's completed topic",
+              "expected": "completionPath is null or absent \u2014 field is Hybrid-specific"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 3,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-15",
+            "C6 AC \u2014 Hybrid completionPath"
+          ]
+        },
+        {
+          "id": "TC-C6-004",
+          "title": "Pre-enrollment patient response carries programStarted: false with appropriate reason fields",
+          "objective": "Verify milestone-list returns programStarted: false for pre-Active lifecycle states with correct reason fields",
+          "preconditions": "Test patients in each of: Pending, Rejected (with rejectedReason), Referred, Activation Failed (with activationFailureReason)",
+          "steps": [
+            {
+              "action": "Call milestone-list for a Pending patient",
+              "expected": "programStarted: false; no milestones; no reason fields"
+            },
+            {
+              "action": "Call milestone-list for a Rejected patient",
+              "expected": "programStarted: false; rejectedReason field present and matches recorded reason"
+            },
+            {
+              "action": "Call milestone-list for a Referred patient",
+              "expected": "programStarted: false; no reason fields"
+            },
+            {
+              "action": "Call milestone-list for an Activation Failed patient",
+              "expected": "programStarted: false; activationFailureReason present and non-empty"
+            },
+            {
+              "action": "Confirm no milestone data leaks for any pre-Active state",
+              "expected": "Milestone array absent or empty for all pre-Active states"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-07",
+            "C6 AC \u2014 pre-Active programStarted: false"
+          ]
+        },
+        {
+          "id": "TC-C6-005",
+          "title": "As-of-exit snapshot served for Completed and Dropped Out patients",
+          "objective": "Verify API responses for Completed/Dropped Out patients reflect state as-of exit timestamp without returning post-exit live data",
+          "preconditions": "A Completed patient with activity recorded after the exit date; known exit timestamp",
+          "steps": [
+            {
+              "action": "Call milestone-list for the Completed patient",
+              "expected": "Response includes exitTimestamp; milestone statuses reflect state at exit"
+            },
+            {
+              "action": "Identify a milestone that changed state after exit",
+              "expected": "Milestone status reflects pre-exit state, not current state"
+            },
+            {
+              "action": "Call item-list for a milestone",
+              "expected": "Item completion states are as-of exit; post-exit completions not included"
+            },
+            {
+              "action": "Verify exitTimestamp in response",
+              "expected": "exitTimestamp matches the patient's recorded Completed/Dropped Out date"
+            },
+            {
+              "action": "Repeat for Dropped Out patient",
+              "expected": "Same as-of-exit behaviour; exitTimestamp reflects drop-out date"
+            }
+          ],
+          "test_type": "edge_case",
+          "priority_id": 3,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-08",
+            "C6 AC \u2014 as-of-exit for Completed/Dropped Out"
+          ]
+        },
+        {
+          "id": "TC-C6-006",
+          "title": "Unauthorized user receives 403 with zero patient data leaked in response body",
+          "objective": "Verify RBAC enforcement: users without patient access receive 403 with no patient data in the response",
+          "preconditions": "Two user accounts: (a) authorised with patient access; (b) unauthorised without access; valid auth tokens for both",
+          "steps": [
+            {
+              "action": "Call milestone-list with the unauthorised user's token",
+              "expected": "HTTP 403 Forbidden"
+            },
+            {
+              "action": "Inspect the 403 response body",
+              "expected": "Body contains only an error code/message; no patientId, no milestone data, no PII"
+            },
+            {
+              "action": "Call item-list with the unauthorised token",
+              "expected": "HTTP 403; no item data in body"
+            },
+            {
+              "action": "Call the notes list endpoint with the unauthorised token",
+              "expected": "HTTP 403; no note content in body"
+            },
+            {
+              "action": "Call the audit log endpoint with the unauthorised token",
+              "expected": "HTTP 403; no audit records in body"
+            },
+            {
+              "action": "Repeat steps with an expired token",
+              "expected": "HTTP 401 Unauthorized (distinct from 403); no data leaked"
+            },
+            {
+              "action": "Call with the authorised user's token",
+              "expected": "HTTP 200; data returns correctly \u2014 confirms 403 above is access-based"
+            }
+          ],
+          "test_type": "permission",
+          "priority_id": 4,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-10",
+            "NFR-06",
+            "C6 AC \u2014 403 no data leakage"
+          ]
+        },
+        {
+          "id": "TC-C6-007",
+          "title": "Audit log entry persisted with all required fields and correct idempotency via client UUID",
+          "objective": "Verify the audit write API persists entries with all required fields and honours the client UUID for idempotency",
+          "preconditions": "Access to the audit write and query endpoints; a fresh clientUUID not previously used",
+          "steps": [
+            {
+              "action": "POST an audit write with all required fields and a fresh UUID",
+              "expected": "HTTP 200/201; entry created"
+            },
+            {
+              "action": "Query the audit log for the created entry",
+              "expected": "Entry exists with: patientId, contentItemId, role, userId, timestamp (ISO), eventType='JOURNEY_CONTENT_PREVIEW_OPENED', clientUUID"
+            },
+            {
+              "action": "POST the identical audit write again with the same UUID",
+              "expected": "HTTP 200 (idempotent; not 201)"
+            },
+            {
+              "action": "Query the audit log",
+              "expected": "Still only ONE entry for that UUID \u2014 no duplicate"
+            },
+            {
+              "action": "POST with a different UUID for the same patient + item",
+              "expected": "A second distinct entry is created \u2014 UUID is the idempotency key"
+            },
+            {
+              "action": "Verify timestamp accuracy",
+              "expected": "Stored timestamp is within 5 s of the time the POST was received"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C6",
+          "spec_refs": [
+            "NFR-05",
+            "C6 AC \u2014 audit write fields and idempotency"
+          ]
+        },
+        {
+          "id": "TC-C6-008",
+          "title": "Notes create endpoint is append-only \u2014 existing notes not modified; no PUT/PATCH/DELETE",
+          "objective": "Verify notes create is truly append-only: new notes are added without modifying existing notes; no edit/delete methods available",
+          "preconditions": "A milestone with 2 existing notes; valid portal user credentials",
+          "steps": [
+            {
+              "action": "Call GET notes for the milestone",
+              "expected": "Response shows 2 existing notes with their IDs, content, and timestamps"
+            },
+            {
+              "action": "POST a new note to the notes create endpoint",
+              "expected": "HTTP 201; new note created"
+            },
+            {
+              "action": "Call GET notes again",
+              "expected": "Response shows 3 notes; original 2 notes unchanged (same content, timestamps, IDs)"
+            },
+            {
+              "action": "Attempt PUT on an existing note ID",
+              "expected": "HTTP 405 Method Not Allowed (or 404 if no PUT route exists)"
+            },
+            {
+              "action": "Attempt PATCH on an existing note ID",
+              "expected": "HTTP 405 Method Not Allowed"
+            },
+            {
+              "action": "Attempt DELETE on an existing note ID",
+              "expected": "HTTP 405 Method Not Allowed"
+            },
+            {
+              "action": "Verify author field on the new note",
+              "expected": "author field populated from session user; client-supplied author is rejected or ignored"
+            }
+          ],
+          "test_type": "positive",
+          "priority_id": 4,
+          "child_ref": "C6",
+          "spec_refs": [
+            "FR-09",
+            "C6 AC \u2014 notes append-only",
+            "C4 \u00a74.4 no PUT/PATCH/DELETE"
+          ]
+        }
+      ]
+    }
+  ]
+}
